@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { Award, Save, User } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import type { QuizAttempt } from '../types/database';
 
 export function ProfilePage() {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, profile, isAdmin, loading, refreshProfile } = useAuth();
   const [fullName, setFullName] = useState('');
   const [school, setSchool] = useState('');
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
@@ -30,6 +31,10 @@ export function ProfilePage() {
         if (data) setAttempts(data as QuizAttempt[]);
       });
   }, [user]);
+
+  if (!loading && isAdmin) {
+    return <Navigate to="/admin" replace />;
+  }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

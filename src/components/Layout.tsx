@@ -91,7 +91,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </Link>
                 )}
                 <Link
-                  to="/profile"
+                  to={isAdmin ? '/admin' : '/profile'}
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   <User className="h-4 w-4 text-indigo-600" />

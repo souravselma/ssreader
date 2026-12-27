@@ -7,10 +7,10 @@ import { useAuth } from '../contexts/AuthContext';
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
 export function AuthPage() {
-  const { user } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from || '/profile';
+  const explicitFrom = (location.state as { from?: string } | null)?.from;
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [fullName, setFullName] = useState('');
@@ -31,10 +31,11 @@ export function AuthPage() {
   }, []);
 
   useEffect(() => {
-    if (user && mode !== 'reset') {
-      navigate(from, { replace: true });
+    if (!authLoading && user && mode !== 'reset') {
+      const target = explicitFrom || (isAdmin ? '/admin' : '/profile');
+      navigate(target, { replace: true });
     }
-  }, [user, mode, navigate, from]);
+  }, [authLoading, user, isAdmin, mode, navigate, explicitFrom]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,8 +46,6 @@ export function AuthPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       setErrorMsg(error.message);
-    } else {
-      navigate(from, { replace: true });
     }
     setLoading(false);
   };
